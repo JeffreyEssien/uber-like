@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, status
+from fastapi import FastAPI, Depends, status, WebSocket, WebSocketDisconnect
 from typing import Optional
 from typing import Annotated
 from pydantic import BaseModel
@@ -22,6 +22,88 @@ TOKEN_EXPIRE = 30
 
 app = FastAPI()
 
+# list of active connections
+
+
+class ConnectionManager:
+    def __init__(self):
+        self.active_connections = []
+
+    async def connect(self, websocket, user_id: int, role: str):
+        await websocket.accept()
+        # store websocket and user info
+        self.active_connections.append({
+            "websocket": websocket,
+            "user_id": user_id,
+            "role": role
+        })
+
+    def disconnect(self, websocket: WebSocket):
+        self.active_connections = [
+            conn for conn in self.active_connections if conn["websocket"] != websocket
+        ]
+
+    async def broadcast_to_driver(self, data):
+        for connection in self.active_connections:
+            if connection["role"] == "driver":
+                await connection["websocket"].send_json(data)
+
+    async def broadcast_to_rider(self, data):
+        for connection in self.active_connections:
+            if connection["role"] == "rider":
+                await connection["websocket"].send_json(data)
+
+
+manager = ConnectionManager()
+
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    # token from query params
+    token = websocket.query_params.get("token")
+
+    if not token:
+        await websocket.close(code=1008)  # policy violation
+        return
+    db = SessionLocal()
+    try:
+        user_data = verify_token(token)
+        user = db.query(models.User).filter(
+            models.User.email == user_data.email).first()
+        if not user:
+            await websocket.close(code=1008)
+            return
+
+    # Step 1: accept and add to active connection
+        await manager.connect(websocket, user.id, user.role)
+
+        while True:  # Step 2: keep listening
+            data = await websocket.receive_json()  # Step 3: wait for a message
+            # Step 4: send it back
+            msg_type = data.get("type")
+            message = data.get("message")
+            print("type: ", msg_type, "Message: ",
+                  message)  # print the content
+            # send to all connected client
+            if msg_type == "ride_request":
+                await manager.broadcast_to_driver(data)
+
+            if msg_type == "accept_request":
+                await manager.broadcast_to_rider(data)
+
+            if msg_type == "complete_request":
+                await manager.broadcast_to_rider(data)
+
+    except WebSocketDisconnect:
+        manager.disconnect(websocket)
+        print("Client disconnected")  # Step 5: handle disconnect
+    finally:
+        db.close()
+
+# to remove all details in the table
+# models.Base.metadata.drop_all(bind=engine)
+
+# add to tabale
 models.Base.metadata.create_all(bind=engine)
 # hashing the password using argon2
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
@@ -254,6 +336,12 @@ async def request_ride(db: db_dependency, ride: CreateRide, current_user: models
     db.add(db_ride)
     db.commit()
     db.refresh(db_ride)
+
+    await manager.broadcast_to_driver({
+        "type": "notification",
+        "message": f"New ride from {current_user.username} , Ride ID : {db_ride.id} at {ride.pickup_location}"
+    })
+
     return {"ride_id": db_ride.id,
             "status": db_ride.status}
 
@@ -295,6 +383,9 @@ async def accept_request(db: db_dependency, ride_id: int, current_user: models.U
     db.commit()
     db.refresh(db_ride)
 
+    await manager.broadcast_to_rider({"type": "notification",
+                                      "message": f"Ride ID:{ride_id} has been accepted by {current_user.username}"})
+
     return {
         "id": ride_id,
         "status": db_ride.status,
@@ -302,7 +393,7 @@ async def accept_request(db: db_dependency, ride_id: int, current_user: models.U
         "rider_id": db_ride.rider_id}
 
 
-@app.get("/get-accept-profile/{ride_id}")
+@app.get("/get-accept-profile")
 def get_accept_profile(
     ride_id: int,
     db: db_dependency,
@@ -316,7 +407,7 @@ def get_accept_profile(
 
     db_ride = db.query(models.Ride).filter(
         models.Ride.id == ride_id,
-        models.Ride.rider_id == current_user.id
+
     ).first()
 
     if not db_ride:
@@ -325,6 +416,7 @@ def get_accept_profile(
             detail="Ride not found"
         )
 
+    db_ride.rider_id == current_user.id
     return {
         "id": ride_id,
         "status": db_ride.status,
@@ -354,6 +446,11 @@ async def complete_request(db: db_dependency, ride_id: int, current_user: models
     db.add(db_ride)
     db.commit()
     db.refresh(db_ride)
+
+    await manager.broadcast_to_rider({
+        "type": "notificationS",
+        "message": f"Ride ID: {ride_id} has been completed "
+    })
     return {
         "id": ride_id,
         "status": db_ride.status,
