@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends, status, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
 from typing import Annotated
 from pydantic import BaseModel
@@ -21,6 +22,14 @@ ALGORITHM = "HS256"
 TOKEN_EXPIRE = 30
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # list of active connections
 
@@ -61,8 +70,10 @@ manager = ConnectionManager()
 async def websocket_endpoint(websocket: WebSocket):
     # token from query params
     token = websocket.query_params.get("token")
+    print(f"WS Connect attempt. Token: {token[:10]}...")
 
     if not token:
+        print("WS Error: No token provided")
         await websocket.close(code=1008)  # policy violation
         return
     db = SessionLocal()
@@ -71,19 +82,24 @@ async def websocket_endpoint(websocket: WebSocket):
         user = db.query(models.User).filter(
             models.User.email == user_data.email).first()
         if not user:
+            print("WS Error: User not found")
             await websocket.close(code=1008)
             return
+
+        print(f"WS Connected: {user.username} ({user.role})")
+
 
     # Step 1: accept and add to active connection
         await manager.connect(websocket, user.id, user.role)
 
         while True:  # Step 2: keep listening
             data = await websocket.receive_json()  # Step 3: wait for a message
-            # Step 4: send it back
+            
             msg_type = data.get("type")
-            message = data.get("message")
-            print("type: ", msg_type, "Message: ",
-                  message)  # print the content
+            msg_content = data.get("message")
+            
+            print("type: ", msg_type, "Message: ", msg_content)
+
             # send to all connected client
             if msg_type == "ride_request":
                 await manager.broadcast_to_driver(data)
@@ -93,6 +109,19 @@ async def websocket_endpoint(websocket: WebSocket):
 
             if msg_type == "complete_request":
                 await manager.broadcast_to_rider(data)
+
+            if msg_type == "location_update" and user.role == "driver":
+                # update driver location
+                lat = data.get("lat")
+                lng = data.get("lng")
+                
+                # Broadcast to riders
+                await manager.broadcast_to_rider({
+                    "type": "driver_location",
+                    "driver_id": user.id,
+                    "lat": lat,
+                    "lng": lng
+                })
 
     except WebSocketDisconnect:
         manager.disconnect(websocket)
