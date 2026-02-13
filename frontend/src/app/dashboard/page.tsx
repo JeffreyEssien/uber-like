@@ -246,14 +246,14 @@ function RiderDashboard({
     <>
       {/* Header */}
       <div className="mb-8 opacity-0 animate-slide-up">
-        <h1 className="text-3xl font-extrabold mb-1.5 md:text-2xl text-foreground">
+        <h1 className="text-2xl sm:text-3xl font-extrabold mb-1.5 text-foreground">
           Hey, {username} <span className="inline-block animate-bounce">👋</span>
         </h1>
         <p className="text-base text-secondary">Where would you like to go today?</p>
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-3 gap-4 mb-6 md:grid-cols-1 opacity-0 animate-slide-up delay-100">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 opacity-0 animate-slide-up delay-100">
         <DashStat
           icon={<IconMapPin className="w-5 h-5" />}
           value={activeRide ? 1 : 0}
@@ -277,7 +277,7 @@ function RiderDashboard({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-6 md:grid-cols-1">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Request Ride */}
         <div className="card opacity-0 animate-slide-up delay-100">
           <div className="flex items-center justify-between mb-5">
@@ -533,9 +533,9 @@ function DriverDashboard({
   return (
     <>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8 opacity-0 animate-slide-up">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8 opacity-0 animate-slide-up">
         <div>
-          <h1 className="text-3xl font-extrabold mb-1.5 md:text-2xl text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-extrabold mb-1.5 text-foreground">
             Welcome, {username} <span className="inline-block">🚗</span>
           </h1>
           <p className="text-base text-secondary">
@@ -560,7 +560,7 @@ function DriverDashboard({
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-4 gap-4 mb-6 md:grid-cols-2 opacity-0 animate-slide-up delay-100">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 opacity-0 animate-slide-up delay-100">
         <DashStat
           icon={<IconGrid className="w-5 h-5" />}
           value={rides.length}
@@ -591,7 +591,7 @@ function DriverDashboard({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-6 md:grid-cols-1">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Rides — with tab toggle */}
         <div className="card col-span-full opacity-0 animate-slide-up delay-100">
           <div className="flex items-center justify-between mb-5">

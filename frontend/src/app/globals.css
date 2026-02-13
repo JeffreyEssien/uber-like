@@ -439,6 +439,36 @@
     width: var(--sidebar-collapsed);
   }
 
+  /* Mobile: sidebar hidden off-screen by default */
+  @media (max-width: 767px) {
+    .sidebar {
+      transform: translateX(-100%);
+      width: 280px;
+    }
+
+    .sidebar.mobile-open {
+      transform: translateX(0);
+    }
+
+    .sidebar.collapsed {
+      width: 280px;
+    }
+  }
+
+  /* Sidebar backdrop overlay for mobile */
+  .sidebar-backdrop {
+    @apply fixed inset-0 z-30 transition-opacity duration-300;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sidebar-backdrop.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
   .sidebar-link {
     @apply flex items-center gap-3 px-4 py-3 mx-3 my-0.5 rounded-xl text-sm font-medium text-secondary transition-all duration-300 cursor-pointer;
   }
@@ -468,6 +498,13 @@
   .toast-container {
     @apply fixed bottom-6 right-6 z-[200] flex flex-col-reverse gap-3;
     max-width: 380px;
+  }
+
+  @media (max-width: 639px) {
+    .toast-container {
+      @apply left-4 right-4 bottom-4;
+      max-width: none;
+    }
   }
 
   .toast {
@@ -587,10 +624,26 @@
 
   /* ── Navbar Shrink ─────────────────────────────────────────────────────── */
   .navbar-landing {
-    @apply fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-10 py-5 transition-all duration-500;
+    @apply fixed top-0 left-0 right-0 z-50 flex items-center justify-between py-5 transition-all duration-500;
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
     background: rgba(7, 9, 15, 0.3);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid transparent;
+  }
+
+  @media (min-width: 640px) {
+    .navbar-landing {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .navbar-landing {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
   }
 
   .navbar-landing.scrolled {

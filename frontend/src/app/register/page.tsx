@@ -82,7 +82,7 @@ function RegisterForm() {
         <span className="text-lg">←</span> Back to home
       </Link>
 
-      <div className="w-full max-w-md glass gradient-border rounded-3xl p-10 md:p-8 opacity-0 animate-scale-in relative z-10">
+      <div className="w-full max-w-md glass gradient-border rounded-3xl p-6 sm:p-8 md:p-10 opacity-0 animate-scale-in relative z-10">
         {/* Header */}
         <div className="text-center mb-9">
           <div className="w-14 h-14 rounded-2xl bg-gradient-success flex items-center justify-center mx-auto mb-4 shadow-glow-emerald">

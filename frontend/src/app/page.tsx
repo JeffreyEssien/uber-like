@@ -354,7 +354,7 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-background">
 
       {/* ── Navbar ─────────────────────────────────────────────────────────── */}
-      <nav className={`navbar-landing ${scrolled ? "scrolled" : ""} md:px-5`}>
+      <nav className={`navbar-landing ${scrolled ? "scrolled" : ""}`}>
         <div className="flex items-center gap-2.5 group">
           <IconZap className="w-6 h-6 text-accent-violet transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
           <span className="text-2xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-primary">
@@ -363,7 +363,7 @@ export default function HomePage() {
         </div>
 
         {/* Desktop nav */}
-        <div className="flex items-center gap-3 md:hidden">
+        <div className="hidden sm:flex items-center gap-3">
           <Link href="/login" className="btn btn-secondary btn-sm">
             Sign In
           </Link>
@@ -375,7 +375,7 @@ export default function HomePage() {
         {/* Mobile hamburger */}
         <button
           type="button"
-          className="hidden md:flex p-2 text-foreground"
+          className="flex sm:hidden p-2 text-foreground"
           onClick={() => setMobileOpen(!mobileOpen)}
         >
           {mobileOpen ? <IconX className="w-6 h-6" /> : <IconMenu className="w-6 h-6" />}
@@ -403,7 +403,7 @@ export default function HomePage() {
         </div>
 
         {/* Title */}
-        <h1 className="text-5xl md:text-4xl lg:text-8xl font-black leading-[0.95] tracking-tighter text-foreground mb-7 opacity-0 animate-slide-up delay-100 relative z-10">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-black leading-[0.95] tracking-tighter text-foreground mb-7 opacity-0 animate-slide-up delay-100 relative z-10">
           Your ride,
           <br />
           <span className="text-transparent bg-clip-text bg-[length:300%_300%] animate-gradient-shift" style={{ backgroundImage: "linear-gradient(135deg, #8b5cf6, #3b82f6, #06b6d4, #8b5cf6)" }}>
@@ -412,13 +412,13 @@ export default function HomePage() {
         </h1>
 
         {/* Subtitle */}
-        <p className="text-base md:text-lg text-secondary max-w-lg leading-relaxed mb-12 opacity-0 animate-slide-up delay-200 relative z-10">
+        <p className="text-sm sm:text-base md:text-lg text-secondary max-w-lg leading-relaxed mb-8 sm:mb-12 opacity-0 animate-slide-up delay-200 relative z-10 px-2">
           The next-generation ride platform. Request rides, track drivers live
           on the map, and arrive at your destination — all in real-time.
         </p>
 
         {/* CTAs */}
-        <div className="flex flex-wrap justify-center gap-4 mb-16 opacity-0 animate-slide-up delay-300 relative z-10 md:flex-col md:max-w-xs md:w-full">
+        <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 mb-12 sm:mb-16 opacity-0 animate-slide-up delay-300 relative z-10 w-full max-w-xs sm:max-w-none sm:w-auto px-4 sm:px-0">
           <Link href="/register" className="btn btn-primary btn-lg group">
             Start Riding
             <IconArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -458,7 +458,7 @@ export default function HomePage() {
             <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] text-accent-violet-light bg-accent-violet/8 border border-accent-violet/10 mb-5">
               Platform Features
             </span>
-            <h2 className="text-3xl md:text-5xl font-black text-foreground mb-4">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-foreground mb-4">
               Built for the{" "}
               <span className="text-transparent bg-clip-text bg-gradient-primary">
                 future
@@ -470,7 +470,7 @@ export default function HomePage() {
           </div>
 
           {/* Feature grid */}
-          <div className="grid grid-cols-3 gap-6 md:grid-cols-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             <FeatureCard
               icon={<IconRadar className="w-6 h-6" />}
               title="Live GPS Tracking"
@@ -521,7 +521,7 @@ export default function HomePage() {
             <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald-light bg-accent-emerald/8 border border-accent-emerald/10 mb-5">
               How It Works
             </span>
-            <h2 className="text-3xl md:text-5xl font-black text-foreground mb-4">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-foreground mb-4">
               Three steps to{" "}
               <span className="text-transparent bg-clip-text bg-gradient-success">
                 get moving
@@ -543,7 +543,7 @@ export default function HomePage() {
               <line x1="16%" y1="50%" x2="84%" y2="50%" stroke="url(#connGrad)" strokeWidth="2" strokeDasharray="8 6" className="animate-pulse opacity-60" />
             </svg>
 
-            <div className="grid grid-cols-3 gap-8 md:grid-cols-1 relative z-10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 relative z-10">
               <StepCard
                 number="1"
                 icon={<IconMapPin className="w-6 h-6" />}
@@ -575,7 +575,7 @@ export default function HomePage() {
             <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] text-accent-cyan bg-accent-cyan/8 border border-accent-cyan/10 mb-5">
               Testimonials
             </span>
-            <h2 className="text-3xl md:text-5xl font-black text-foreground mb-4">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-foreground mb-4">
               Loved by{" "}
               <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(135deg, #06b6d4, #3b82f6)" }}>
                 riders & drivers
@@ -583,7 +583,7 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-3 gap-6 md:grid-cols-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             <TestimonialCard
               quote="The real-time tracking is incredible. I can see exactly where my driver is at all times. The UI feels like something from 2030."
               name="Sarah K."
@@ -610,7 +610,7 @@ export default function HomePage() {
       <section ref={statsRef} className="reveal relative py-20 px-6 bg-background">
         <div className="max-w-4xl mx-auto">
           <div className="glass rounded-3xl px-10 py-12 gradient-border">
-            <div className="grid grid-cols-4 gap-8 md:grid-cols-2">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
               <StatCard value={99} suffix="%" label="Uptime" />
               <StatCard value={500} suffix="ms" label="Avg Match Time" />
               <StatCard value={256} suffix="-bit" label="Encryption" />
@@ -627,7 +627,7 @@ export default function HomePage() {
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full blur-[200px] bg-accent-violet/8 pointer-events-none" />
 
         <div className="max-w-2xl mx-auto text-center relative z-10">
-          <h2 className="text-3xl md:text-5xl font-black text-foreground mb-5">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-foreground mb-5">
             Ready to{" "}
             <span className="text-transparent bg-clip-text bg-gradient-primary">
               ride?
@@ -637,7 +637,7 @@ export default function HomePage() {
             Join RideFlow today and experience the future of ride-hailing.
             Whether you want to ride or earn — we&apos;ve got you covered.
           </p>
-          <div className="flex flex-wrap justify-center gap-4 md:flex-col md:max-w-xs md:w-full md:mx-auto">
+          <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-none sm:w-auto mx-auto px-4 sm:px-0">
             <Link href="/register" className="btn btn-primary btn-lg group">
               Create Free Account
               <IconArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -651,7 +651,7 @@ export default function HomePage() {
 
       {/* ── FOOTER ─────────────────────────────────────────────────────────── */}
       <footer className="border-t border-border py-8 px-6 bg-background">
-        <div className="max-w-6xl mx-auto flex items-center justify-between md:flex-col md:gap-3">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <IconZap className="w-4 h-4 text-accent-violet" />
             <span className="text-sm font-bold text-foreground">RideFlow</span>

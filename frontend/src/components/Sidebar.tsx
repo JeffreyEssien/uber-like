@@ -56,13 +56,24 @@ const navItems = [
     { href: "/dashboard", label: "Help", icon: IconHelp },
 ];
 
-export default function Sidebar() {
+interface SidebarProps {
+    mobileOpen?: boolean;
+    onCloseMobile?: () => void;
+}
+
+export default function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
     const pathname = usePathname();
     const [collapsed, setCollapsed] = useState(false);
 
     return (
         <>
-            <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
+            {/* Mobile backdrop overlay */}
+            <div
+                className={`sidebar-backdrop ${mobileOpen ? "visible" : ""}`}
+                onClick={onCloseMobile}
+            />
+
+            <aside className={`sidebar ${collapsed ? "collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
                 {/* Logo */}
                 <div className="flex items-center gap-2.5 px-5 py-5 shrink-0">
                     <IconZap className="w-6 h-6 text-accent-violet shrink-0" />
@@ -85,6 +96,7 @@ export default function Sidebar() {
                                 key={item.label}
                                 href={item.href}
                                 className={`sidebar-link ${isActive ? "active" : ""}`}
+                                onClick={onCloseMobile}
                             >
                                 <item.icon className="sidebar-icon" />
                                 {!collapsed && <span className="sidebar-label">{item.label}</span>}
@@ -93,8 +105,8 @@ export default function Sidebar() {
                     })}
                 </nav>
 
-                {/* Collapse toggle */}
-                <div className="px-3 py-4 border-t border-border/50">
+                {/* Collapse toggle — desktop only */}
+                <div className="px-3 py-4 border-t border-border/50 hidden md:block">
                     <button
                         type="button"
                         onClick={() => setCollapsed(!collapsed)}
@@ -108,9 +120,9 @@ export default function Sidebar() {
                 </div>
             </aside>
 
-            {/* Spacer div to push content */}
+            {/* Spacer div to push content — desktop only */}
             <div
-                className="shrink-0 transition-all duration-300 md:hidden"
+                className="shrink-0 transition-all duration-300 hidden md:block"
                 style={{ width: collapsed ? "var(--sidebar-collapsed)" : "var(--sidebar-width)" }}
             />
         </>
